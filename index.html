@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3fb0e4">
+<title>Quest Log</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#3b2a4a;--panel:#fff3d6;--panel2:#f3dfae;--gold:#ffb02e;--orange:#c2570f;--mute:#7a6585;
+  --mono:ui-monospace,"Courier New","Roboto Mono",monospace;--cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 14' shape-rendering='crispEdges'%3E%3Cg fill='%23fff'%3E%3Crect x='2' y='10' width='32' height='4'/%3E%3Crect x='6' y='7' width='22' height='3'/%3E%3Crect x='10' y='4' width='12' height='3'/%3E%3Crect x='14' y='2' width='5' height='2'/%3E%3C/g%3E%3Crect x='2' y='12' width='32' height='2' fill='%23cfe8f7'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0}
+html{background:#3fb0e4}
+body{position:relative;min-height:100vh;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));image-rendering:pixelated;-webkit-tap-highlight-color:transparent;
+  background:var(--cloud) 5% 5%/170px auto no-repeat,var(--cloud) 62% 2%/230px auto no-repeat,var(--cloud) 28% 24%/120px auto no-repeat,var(--cloud) 92% 28%/150px auto no-repeat,
+  linear-gradient(#3fb0e4 0,#7fd0e8 70%,#b5e8e2 100%)}
+body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;pointer-events:none;
+  background:linear-gradient(#58d444,#58d444) 0 0/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,#2f8f25 0 8px,transparent 8px 24px) 0 12px/100% 4px no-repeat,
+  radial-gradient(circle,#b98355 3px,transparent 3.5px) 0 14px/28px 30px repeat-x,
+  linear-gradient(#5b3a56,#5b3a56) 0 100%/100% 20px no-repeat,#8a5a33}
+button,input{font:inherit}
+button{font:700 15px var(--mono);color:var(--ink);background:#fff9e8;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);
+  border-radius:0;padding:10px 16px;min-height:48px;cursor:pointer}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+button.main{background:var(--gold)}
+button.ok{background:#6fe05a}
+button.ghost{background:var(--panel2)}
+button:disabled{opacity:.45;cursor:default;box-shadow:0 2px 0 var(--ink);transform:translateY(2px)}
+button:focus-visible,input:focus-visible{outline:3px solid #e0432f;outline-offset:2px}
+input{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:0;padding:12px;min-height:48px;width:100%;box-shadow:inset 0 3px 0 #e6d6b0}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto}
+.pxt{font:900 clamp(30px,6.5vw,42px)/1 var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+  text-shadow:0 3px 0 #b3541e,-2px -2px 0 var(--ink),0 -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 0 0 var(--ink),2px 0 0 var(--ink),-2px 2px 0 var(--ink),0 2px 0 var(--ink),2px 2px 0 var(--ink),0 5px 0 var(--ink),2px 5px 0 var(--ink)}
+header{display:flex;gap:14px;align-items:center;margin-bottom:24px}
+.badge{width:68px;height:68px;flex:none;background:var(--gold);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #ffe08a,0 4px 0 var(--ink);
+  display:grid;place-items:center;font:800 26px/1 var(--mono);text-align:center}
+.badge small{display:block;font-size:11px}
+.hud{flex:1;min-width:0}
+.bar{height:18px;background:#2b1d33;border:3px solid var(--ink);margin:10px 0 8px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#f08a1c 8px 10px);transition:width .4s}
+.stat{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.score{background:#2b1d33;color:#ffd34d;border:3px solid var(--ink);padding:1px 10px;font:800 15px var(--mono);letter-spacing:1px}
+.hudtxt{color:#fff;font-weight:700;font-size:14px;text-shadow:0 2px 0 #2b1d33}
+.mute{color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #fffbe9,0 6px 0 #2a1d35;padding:20px}
+.card h2{font:800 17px var(--mono);margin-bottom:12px}
+.card h2::before{content:"▶ ";color:var(--orange)}
+.cur .lvl{font:800 15px var(--mono);color:var(--orange)}
+.cur .name{font-size:24px;font-weight:700;margin:2px 0 6px;overflow-wrap:anywhere}
+.clock{font:800 clamp(48px,11vw,80px)/1 var(--mono);font-variant-numeric:tabular-nums;text-align:center;background:#2b1d33;color:#ffd34d;
+  border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #4a3858;padding:14px 12px;margin:14px 0}
+.clock.run{color:#7dff6a}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.row>*{flex:1 1 120px}
+.winbox{text-align:center;padding:6px 0}
+.big{margin:6px 0 12px}
+.go{font:800 18px var(--mono);color:var(--orange);margin-bottom:8px}
+.spk{color:#e0a000;font-size:22px;letter-spacing:6px;animation:blink 1.2s steps(2) infinite}
+.chest svg{width:112px;height:auto;image-rendering:pixelated}
+@keyframes blink{50%{opacity:.25}}
+.trail{list-style:none;padding:0}
+.trail li{position:relative;padding:0 0 20px 54px;min-height:48px}
+.trail li::before{content:"";position:absolute;left:18px;top:42px;bottom:0;border-left:4px dotted var(--ink)}
+.trail li:last-child::before{display:none}
+.node{position:absolute;left:0;top:0;width:40px;height:40px;display:grid;place-items:center;background:#fff9e8;color:var(--mute);
+  border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:800 16px var(--mono)}
+.trail .now .node{background:var(--gold);color:var(--ink);animation:bob 1s steps(2) infinite}
+.trail .fin .node{background:#6fe05a;color:var(--ink)}
+.trail .fin .t{text-decoration:line-through;color:var(--mute)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.t{overflow-wrap:anywhere;font-weight:600}
+.meta{font-size:13px;color:var(--mute)}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools button{min-height:36px;padding:2px 12px;font-size:14px}
+form.add{display:grid;grid-template-columns:1fr;gap:12px}
+.sec{display:flex;gap:12px;flex-wrap:wrap}
+.sec>*{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:var(--ink);color:#ffd34d;
+  border:3px solid #ffd34d;padding:12px 20px;font:700 15px var(--mono);opacity:0;pointer-events:none;transition:.3s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge"><div><small>LV</small><span id="plv">1</span></div></div>
+    <div class="hud">
+      <h1 class="pxt">Quest Log</h1>
+      <div class="bar"><i id="xpbar"></i></div>
+      <div class="stat"><span class="score" id="score">XP 00000</span><span class="hudtxt" id="xptxt"></span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card cur" id="cur" aria-live="polite"></section>
+
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <h2>Tambah misi baru</h2>
+        <form class="add" id="addf">
+          <input id="qt" placeholder="Nama misi" maxlength="120" required autocomplete="off">
+          <button class="main" type="submit">Tambah ke level berikutnya</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Jalur misi</h2>
+        <ol class="trail" id="trail"></ol>
+      </section>
+
+      <section class="card">
+        <h2>Data &amp; backup</h2>
+        <div class="sec">
+          <button id="bk">Simpan backup</button>
+          <button id="rs" class="ghost">Pulihkan backup</button>
+          <input type="file" id="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="mute" id="bkinfo" style="margin-top:10px"></p>
+        <button id="wipe" class="ghost" style="margin-top:10px">Hapus semua data</button>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY = 'questlog.v1';
+const XP_PER_QUEST = 25;
+const CHEST = '<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="1" fill="#ffd34d"/><rect x="2" y="1" width="12" height="1" fill="#5b2a14"/><rect x="1" y="2" width="14" height="3" fill="#b8692d"/><rect x="1" y="5" width="14" height="1" fill="#5b2a14"/><rect x="1" y="6" width="14" height="5" fill="#8a4b1f"/><rect x="1" y="11" width="14" height="1" fill="#5b2a14"/><rect x="3" y="2" width="1" height="9" fill="#5b2a14"/><rect x="12" y="2" width="1" height="9" fill="#5b2a14"/><rect x="7" y="5" width="2" height="3" fill="#ffd34d"/></svg>';   // XP tetap tiap misi selesai
+const $ = s => document.querySelector(s);
+let S = load();
+
+function load(){
+  try{
+    const r = localStorage.getItem(KEY);
+    if(r){ const d = JSON.parse(r); if(Array.isArray(d.quests)) return d; }
+  }catch(e){}
+  return {quests:[], xp:0, lastBackup:null};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Gagal menyimpan data. Buat backup sekarang.'); }
+}
+function toast(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function el(tag, cls, txt){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt != null) e.textContent = txt;
+  return e;
+}
+function btn(label, cls, fn){
+  const b = el('button', cls, label); b.type = 'button'; b.onclick = fn; return b;
+}
+const elapsed = q => (q.acc || 0) + (q.startedAt ? Date.now() - q.startedAt : 0);
+function fmt(ms){
+  const neg = ms < 0, s = Math.floor(Math.abs(ms)/1000);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  const p = n => String(n).padStart(2,'0');
+  return (neg?'+':'') + (h ? h+':'+p(m) : p(m)) + ':' + p(x);
+}
+const curIndex = () => S.quests.findIndex(q => !q.done);
+
+function render(){
+  const xp = S.xp, lv = Math.floor(xp/100) + 1;
+  $('#plv').textContent = lv;
+  $('#xpbar').style.width = (xp % 100) + '%';
+  const done = S.quests.filter(q => q.done).length;
+  $('#score').textContent = 'XP ' + String(xp).padStart(5,'0');
+  $('#xptxt').textContent = `${100 - xp%100} XP lagi ke level ${lv+1} · ${done}/${S.quests.length} misi selesai`;
+
+  // misi aktif
+  const c = $('#cur'); c.replaceChildren();
+  const i = curIndex();
+  if(i < 0){
+    const w = el('div', 'winbox');
+    if(S.quests.length){
+      w.append(el('div', 'spk', '✦ ✧ ✦ ✧ ✦'));
+      w.append(el('div', 'big pxt', 'You win!'));
+      const ch = el('div', 'chest'); ch.innerHTML = CHEST; w.append(ch);
+      w.append(el('p', 'mute', 'Semua misi selesai. Tambahkan misi baru untuk lanjut ke level berikutnya.'));
+    }else{
+      w.append(el('div', 'big pxt', 'Start game'));
+      w.append(el('p', 'go', '▶ Tambahkan misi pertamamu'));
+      w.append(el('p', 'mute', 'Misi dikerjakan berurutan mulai dari level 1. Timer berjalan dari saat kamu menekan Mulai sampai Selesai.'));
+    }
+    c.append(w);
+  }else{
+    const q = S.quests[i];
+    c.append(el('div', 'lvl', 'Level ' + (i+1)));
+    c.append(el('div', 'name', q.title));
+    c.append(el('div', 'mute', q.startedAt ? 'Sedang dikerjakan...' : q.acc ? 'Dijeda' : 'Tekan Mulai untuk menjalankan timer'));
+    const clock = el('div', 'clock'); clock.id = 'clock'; c.append(clock);
+    const row = el('div', 'row');
+    if(!q.startedAt) row.append(btn((q.acc ? 'Lanjutkan' : 'Mulai misi'), 'main', () => act('start')));
+    else row.append(btn('Jeda', 'main', () => act('pause')));
+    const fin = btn('Selesai', 'ok', () => act('finish'));
+    fin.disabled = !(q.acc || q.startedAt);
+    row.append(fin);
+    if(q.acc || q.startedAt) row.append(btn('Ulang waktu', 'ghost', () => act('reset')));
+    c.append(row);
+    tick();
+  }
+
+  // jalur
+  const tr = $('#trail'); tr.replaceChildren();
+  if(!S.quests.length) tr.append(el('li', 'mute', 'Belum ada misi.'));
+  S.quests.forEach((q, n) => {
+    const li = el('li', q.done ? 'fin' : n === i ? 'now' : '');
+    li.append(el('div', 'node', q.done ? '★' : n+1));
+    li.append(el('div', 't', q.title));
+    let meta = '';
+    if(q.done) meta = `selesai dalam ${fmt(q.took)} · +${q.gain} XP`;
+    else if(n !== i) meta = 'terkunci';
+    else meta = q.startedAt ? 'sedang dikerjakan' : 'siap dimulai';
+    li.append(el('div', 'meta', meta));
+    if(!q.done){
+      const tools = el('div', 'tools');
+      const fresh = x => x && !x.done && !x.acc && !x.startedAt;
+      if(fresh(q) && fresh(S.quests[n-1])) tools.append(btn('↑', 'ghost', () => move(n, -1)));
+      if(fresh(q) && fresh(S.quests[n+1])) tools.append(btn('↓', 'ghost', () => move(n, 1)));
+      if(!q.startedAt) tools.append(btn('Hapus', 'ghost', () => del(n)));
+      if(tools.children.length) li.append(tools);
+    }
+    tr.append(li);
+  });
+
+  const lb = S.lastBackup;
+  $('#bkinfo').textContent = lb ? 'Backup terakhir: ' + new Date(lb).toLocaleString('id-ID') : 'Belum pernah backup. Simpan file backup secara berkala.';
+}
+
+function tick(){
+  const i = curIndex(); const clock = $('#clock');
+  if(i < 0 || !clock) return;
+  const q = S.quests[i];
+  clock.textContent = fmt(elapsed(q));
+  clock.className = 'clock' + (q.startedAt ? ' run' : '');
+}
+setInterval(tick, 1000);
+
+function act(a){
+  const i = curIndex(); if(i < 0) return;
+  const q = S.quests[i];
+  if(a === 'start'){ q.startedAt = Date.now(); }
+  else if(a === 'pause'){ q.acc = elapsed(q); q.startedAt = null; }
+  else if(a === 'reset'){ if(!confirm('Ulang waktu misi ini dari nol?')) return; q.acc = 0; q.startedAt = null; }
+  else if(a === 'finish'){
+    const took = elapsed(q), gain = XP_PER_QUEST;
+    q.done = true; q.took = took; q.gain = gain; q.startedAt = null; q.doneAt = Date.now();
+    const before = Math.floor(S.xp/100);
+    S.xp += gain;
+    toast(`Level ${i+1} selesai dalam ${fmt(took)}! +${gain} XP` + (Math.floor(S.xp/100) > before ? ' · Naik level!' : ''));
+    if(navigator.vibrate) navigator.vibrate(120);
+  }
+  save(); render();
+}
+function move(n, d){
+  const a = S.quests; [a[n], a[n+d]] = [a[n+d], a[n]]; save(); render();
+}
+function del(n){
+  if(!confirm('Hapus misi "' + S.quests[n].title + '"?')) return;
+  S.quests.splice(n, 1); save(); render();
+}
+
+$('#addf').onsubmit = e => {
+  e.preventDefault();
+  const title = $('#qt').value.trim();
+  if(!title) return;
+  S.quests.push({id: Date.now() + Math.random().toString(36).slice(2,6), title, acc:0, startedAt:null, done:false});
+  $('#qt').value = '';
+  save(); render();
+  toast('Misi ditambahkan sebagai level ' + S.quests.length);
+};
+
+// backup
+$('#bk').onclick = () => {
+  S.lastBackup = Date.now(); save();
+  const d = new Date().toISOString().slice(0,10);
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'questlog-backup-' + d + '.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  render(); toast('Backup disimpan di folder Download');
+};
+$('#rs').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(!Array.isArray(d.quests) || typeof d.xp !== 'number') throw 0;
+    if(!confirm('Data saat ini akan diganti dengan isi backup. Lanjutkan?')) return;
+    S = {quests: d.quests, xp: d.xp, lastBackup: d.lastBackup || null};
+    save(); render(); toast('Backup berhasil dipulihkan');
+  }catch(err){ toast('File backup tidak valid'); }
+};
+$('#wipe').onclick = () => {
+  if(!confirm('Hapus semua misi dan XP? Pastikan sudah backup.')) return;
+  S = {quests:[], xp:0, lastBackup:S.lastBackup}; save(); render();
+};
+
+// minta penyimpanan permanen & daftarkan service worker (offline + bisa diinstall)
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
